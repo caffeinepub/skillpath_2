@@ -1,0 +1,58 @@
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type RatingSummary = 
+ record {
+   average: float64;
+   count: nat;
+   userRating: opt nat;
+ };
+type Lesson = 
+ record {
+   courseId: nat;
+   episodeNumber: nat;
+   id: nat;
+   title: text;
+   videoUrl: text;
+ };
+type Course = 
+ record {
+   description: text;
+   id: nat;
+   instructor: text;
+   thumbnailUrl: text;
+   title: text;
+ };
+type Comment = 
+ record {
+   courseId: nat;
+   id: nat;
+   "text": text;
+   timestamp: int;
+   userId: principal;
+ };
+service : {
+  _initializeAccessControlWithSecret: (userSecret: text) -> ();
+  addComment: (courseId: nat, "text": text) -> (nat);
+  addLesson: (courseId: nat, episodeNumber: nat, title: text, videoUrl:
+   text) -> (nat);
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  createCourse: (title: text, description: text, thumbnailUrl: text,
+   instructor: text) -> (nat);
+  enrollCourse: (courseId: nat) -> ();
+  getCallerUserRole: () -> (UserRole) query;
+  getComments: (courseId: nat) -> (vec Comment) query;
+  getCourse: (id: nat) -> (opt Course) query;
+  getCourseRating: (courseId: nat) -> (RatingSummary) query;
+  getCourses: () -> (vec Course) query;
+  getLessons: (courseId: nat) -> (vec Lesson) query;
+  getMyEnrolledCourses: () -> (vec Course) query;
+  isCallerAdmin: () -> (bool) query;
+  isEnrolled: (courseId: nat) -> (bool) query;
+  rateCourse: (courseId: nat, rating: nat) -> ();
+  updateCourse: (id: nat, title: text, description: text, thumbnailUrl: 
+   text, instructor: text) -> (bool);
+}
